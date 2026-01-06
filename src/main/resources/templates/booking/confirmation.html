@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>予約完了</title>
+</head>
+<body>
+<h1>予約完了</h1>
+<p>予約ID: <span th:text="${booking.id}"></span></p>
+<p>ステータス: <span th:text="${booking.status}"></span></p>
+<p>合計金額: <span th:text="${booking.totalPrice}"></span> 円</p>
+<p>QRコード（受取時に提示）:</p>
+<div th:if="${qrImage}">
+    <img th:src="'data:image/png;base64,' + ${qrImage}" alt="QR Code"/>
+</div>
+<div th:unless="${qrImage}">
+    <strong th:text="${booking.qrCodeData}"></strong>
+</div>
+
+<h3>選択座席</h3>
+<ul>
+    <li th:each="seat : ${booking.seats}" th:text="${seat.seat.rowLabel + seat.seat.seatNumber}"></li>
+    <li th:if="${#lists.isEmpty(booking.seats)}">座席情報なし</li>
+</ul>
+
+<h3>飲食物予約</h3>
+<ul>
+    <li th:each="c : ${concessions}" th:text="${c.itemName + ' x ' + c.quantity}"></li>
+    <li th:if="${#lists.isEmpty(concessions)}">飲食物の事前予約はありません</li>
+</ul>
+
+<p>店舗に通知済みです。入場時にQRコードを提示してください。</p>
+<a href="/">トップへ戻る</a>
+</body>
+</html>

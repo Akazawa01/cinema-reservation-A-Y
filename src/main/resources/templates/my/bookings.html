@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>予約情報一覧</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}" />
+</head>
+<body>
+<h1>予約情報一覧</h1>
+<p th:text="'ユーザー: ' + ${user.name} + ' (' + ${user.email} + ')'"></p>
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>映画</th>
+        <th>上映開始</th>
+        <th>座席</th>
+        <th>飲食</th>
+        <th>合計</th>
+        <th>ステータス</th>
+        <th>作成日時</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="b : ${bookings}">
+        <td th:text="${b.id}"></td>
+        <td th:text="${b.screening.movie.title}"></td>
+        <td th:text="${#temporals.format(b.screening.startAt, 'yyyy-MM-dd HH:mm')}"></td>
+        <td>
+            <span th:each="s : ${b.seats}"
+                  th:text="${s.seat.rowLabel + s.seat.seatNumber}"
+                  style="margin-right:4px;"></span>
+        </td>
+        <td>
+            <span th:if="${#lists.isEmpty(b.concessionOrders)}">なし</span>
+            <span th:each="c : ${b.concessionOrders}"
+                  th:text="${c.itemName + 'x' + c.quantity}"
+                  style="margin-right:4px;"></span>
+        </td>
+        <td th:text="${b.totalPrice}"></td>
+        <td th:text="${b.status}"></td>
+        <td th:text="${#temporals.format(b.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(bookings)}">
+        <td colspan="8">予約がありません。</td>
+    </tr>
+    </tbody>
+</table>
+<p><a th:href="@{/}">トップへ戻る</a></p>
+</body>
+</html>

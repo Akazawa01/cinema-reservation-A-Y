@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>座席選択</title>
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+</head>
+<body>
+<h1 th:text="${screening.movie.title} + ' / ' + ${screening.screenName}"></h1>
+<p>開始: <span th:text="${#temporals.format(screening.startAt, 'yyyy-MM-dd HH:mm')}"></span></p>
+<div th:if="${error}" style="color:#ffa7a7;" th:text="${error}"></div>
+
+<form th:action="@{/bookings}" method="post" th:object="${bookingRequest}">
+    <input type="hidden" name="screeningId" th:value="${screening.id}" />
+    <div class="screen-label">SCREEN 1</div>
+    <div class="seat-map">
+        <div th:each="rowEntry : ${seatRows}">
+            <div class="seat-row" th:data-row="${rowEntry.key}">
+                <div class="row-label" th:text="${rowEntry.key}"></div>
+                <div class="seat-row-grid" th:data-row="${rowEntry.key}">
+                    <label th:each="seat : ${rowEntry.value}"
+                           th:classappend="${#lists.contains(reservedSeatIds, seat.id)} ? 'disabled'"
+                           th:data-seat="${seat.seatNumber}">
+                        <input type="checkbox" name="seatIds" th:value="${seat.id}"
+                               th:disabled="${#lists.contains(reservedSeatIds, seat.id)}"/>
+                        <span th:text="${seat.seatNumber}"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+        <div th:if="${#lists.isEmpty(seatRows)}" class="seat-empty">座席情報がありません</div>
+    </div>
+    <h3>飲食物の事前予約（任意）</h3>
+    <div>
+        <label>商品名 <input type="text" name="concessions[0].itemName" value="ポップコーンM"/></label>
+        <label>数量 <input type="number" name="concessions[0].quantity" value="1" min="1" max="20"/></label>
+        <label>単価 <input type="number" step="0.01" name="concessions[0].unitPrice" value="600"/></label>
+    </div>
+    <div>
+        <label>商品名 <input type="text" name="concessions[1].itemName" value="ドリンクM"/></label>
+        <label>数量 <input type="number" name="concessions[1].quantity" value="1" min="1" max="20"/></label>
+        <label>単価 <input type="number" step="0.01" name="concessions[1].unitPrice" value="450"/></label>
+    </div>
+    <button type="submit">予約する（上限10席）</button>
+</form>
+
+<script>
+    // 座席レイアウトをフロント側で整形して図に近づける
+    (function() {
+        // ブループリント: 24列のグリッド上に座席番号またはnull(空白)を並べる
+        const blueprint = {
+            A: [null,null,null,6,7,8,9,10,11,12,13,14,15,16,17,18,null,null,null,null,null,null,null,null],
+            B: [null,null,6,7,8,9,10,11,12,13,14,15,16,17,18,null,null,null,null,null,null,null,null,null],
+            C: [null,6,7,8,9,10,11,12,13,14,15,16,17,18,null,null,null,null,null,null,null,null,null,null],
+            D: [6,7,8,9,10,11,12,13,14,15,16,17,18,null,null,null,null,null,null,null,null,null,null],
+            E: [4,5,6,7,8,9,10,11,12,13,14,15,16,null,17,18,19,20,null,null,null,null,null,null],
+            F: [4,5,6,7,8,9,10,11,12,13,14,15,16,null,17,18,19,20,null,null,null,null,null,null],
+            G: [4,5,6,7,8,9,10,11,12,13,14,15,16,null,17,18,19,20,null,null,null,null,null,null],
+            H: [4,5,6,7,8,9,10,11,12,13,14,15,16,null,17,18,19,20,null,null,null,null,null,null],
+            I: [4,5,6,7,8,9,10,11,12,13,14,15,16,null,17,18,19,20,null,null,null,null,null,null],
+            J: [4,5,6,7,8,9,10,11,12,13,14,15,16,null,17,18,19,20,null,null,null,null,null,null],
+            K: [4,5,6,7,8,9,10,11,12,13,14,15,16,null,17,18,19,20,null,null,null,null,null,null],
+            L: [4,5,6,7,8,9,10,11,12,13,14,15,16,null,17,18,19,20,null,null,null,null,null,null],
+            M: [null,null,1,2,3,4,5,null,6,7,8,9,10,null,null,null,null,null,null,null,null,null,null],
+            N: [null,null,1,2,3,4,5,null,6,7,8,9,10,null,null,null,null,null,null,null,null,null,null],
+            O: [null,null,1,2,3,4,5,null,6,7,8,9,10,null,null,null,null,null,null,null,null,null,null],
+            P: [null,null,null,1,2,3,4,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],
+            Q: [null,null,null,1,2,3,4,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+        };
+
+        document.querySelectorAll('.seat-row').forEach(rowContainer => {
+            const row = rowContainer.dataset.row;
+            const grid = rowContainer.querySelector('.seat-row-grid');
+            const seatMap = {};
+            grid.querySelectorAll('label').forEach(label => {
+                seatMap[Number(label.dataset.seat)] = label;
+            });
+            grid.innerHTML = '';
+            const line = blueprint[row];
+            if (line) {
+                line.forEach(slot => {
+                    if (slot === null) {
+                        const spacer = document.createElement('span');
+                        spacer.className = 'seat-spacer';
+                        grid.appendChild(spacer);
+                    } else {
+                        const label = seatMap[slot];
+                        if (label) {
+                            grid.appendChild(label);
+                        } else {
+                            const placeholder = document.createElement('span');
+                            placeholder.className = 'seat-placeholder';
+                            placeholder.textContent = slot.toString().padStart(2, '0');
+                            grid.appendChild(placeholder);
+                        }
+                    }
+                });
+            } else {
+                Object.values(seatMap).sort((a, b) => Number(a.dataset.seat) - Number(b.dataset.seat))
+                    .forEach(label => grid.appendChild(label));
+            }
+        });
+
+        // クライアント側バリデーション：1〜10席
+        const form = document.querySelector('form');
+        form.addEventListener('submit', (e) => {
+            const checked = form.querySelectorAll('input[name="seatIds"]:checked');
+            if (checked.length === 0) {
+                e.preventDefault();
+                alert('座席を1席以上選択してください。');
+                return;
+            }
+            if (checked.length > 10) {
+                e.preventDefault();
+                alert('座席は最大10席までです。選択を減らしてください。');
+            }
+        });
+    })();
+</script>
+</body>
+</html>
