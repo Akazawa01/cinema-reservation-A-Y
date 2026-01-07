@@ -50,7 +50,7 @@
             <td th:text="${screening.movie.title}">タイトル</td>
             <td th:text="${screening.screenName}">スクリーン</td>
             <td th:text="${#temporals.format(screening.startAt, 'yyyy-MM-dd HH:mm')}">開始</td>
-            <td th:text="${#numbers.formatDecimal(screening.basePrice, 0, 'POINT', 2, 'POINT')}"></td>
+            <td><span th:text="${#numbers.formatDecimal(screening.basePrice, 0, 'COMMA', 0, 'POINT')}"></span>円</td>
             <td><a th:href="@{'/screenings/' + ${screening.id}}">座席選択へ</a></td>
         </tr>
         </tbody>

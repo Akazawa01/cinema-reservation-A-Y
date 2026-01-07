@@ -187,35 +187,45 @@ public class DataInitializer {
                 ironLegacy.setStatus(MovieStatus.NOW_SHOWING);
                 movieRepository.save(ironLegacy);
 
+                ZoneId zone = ZoneId.of("Asia/Tokyo");
+                ZonedDateTime baseDay = ZonedDateTime.now(zone).withMinute(0).withSecond(0).withNano(0);
+                if (baseDay.getHour() > 9) {
+                    baseDay = baseDay.plusDays(1);
+                }
+                baseDay = baseDay.withHour(9);
+
                 screeningRepository.saveAll(List.of(
-                        buildScreening(neonCarbon, "SCREEN-1", ZonedDateTime.now(ZoneId.of("Asia/Tokyo")).plusHours(3), BigDecimal.valueOf(1800)),
-                        buildScreening(neonCarbon, "SCREEN-1", ZonedDateTime.now(ZoneId.of("Asia/Tokyo")).plusDays(1).withHour(18), BigDecimal.valueOf(1800)),
-                        buildScreening(emeraldOdyssey, "SCREEN-1", ZonedDateTime.now(ZoneId.of("Asia/Tokyo")).plusDays(2).withHour(20), BigDecimal.valueOf(1600)),
-                        buildScreening(midnightExpress, "SCREEN-1", ZonedDateTime.now(ZoneId.of("Asia/Tokyo")).plusHours(6), BigDecimal.valueOf(1900)),
-                        buildScreening(auroraWaltz, "SCREEN-1", ZonedDateTime.now(ZoneId.of("Asia/Tokyo")).plusDays(1).withHour(15), BigDecimal.valueOf(1700)),
-                        buildScreening(stardustKids, "SCREEN-1", ZonedDateTime.now(ZoneId.of("Asia/Tokyo")).plusDays(3).withHour(13), BigDecimal.valueOf(1500)),
-                        buildScreening(cyberGarden, "SCREEN-1", ZonedDateTime.now(ZoneId.of("Asia/Tokyo")).plusHours(5), BigDecimal.valueOf(1750)),
-                        buildScreening(crimsonLagoon, "SCREEN-1", ZonedDateTime.now(ZoneId.of("Asia/Tokyo")).plusDays(1).withHour(21), BigDecimal.valueOf(1900)),
-                        buildScreening(silverStrings, "SCREEN-1", ZonedDateTime.now(ZoneId.of("Asia/Tokyo")).plusDays(4).withHour(14), BigDecimal.valueOf(1600)),
-                        buildScreening(desertBloom, "SCREEN-1", ZonedDateTime.now(ZoneId.of("Asia/Tokyo")).plusHours(10), BigDecimal.valueOf(1700)),
-                        buildScreening(polarLight, "SCREEN-1", ZonedDateTime.now(ZoneId.of("Asia/Tokyo")).plusDays(5).withHour(11), BigDecimal.valueOf(1400)),
-                        buildScreening(moonlitCafe, "SCREEN-1", ZonedDateTime.now(ZoneId.of("Asia/Tokyo")).plusHours(8), BigDecimal.valueOf(1650)),
-                        buildScreening(skyRunners, "SCREEN-1", ZonedDateTime.now(ZoneId.of("Asia/Tokyo")).plusDays(1).withHour(19), BigDecimal.valueOf(1850)),
-                        buildScreening(pixelHeist, "SCREEN-1", ZonedDateTime.now(ZoneId.of("Asia/Tokyo")).plusDays(6).withHour(16), BigDecimal.valueOf(1500)),
-                        buildScreening(azurePromise, "SCREEN-1", ZonedDateTime.now(ZoneId.of("Asia/Tokyo")).plusHours(9), BigDecimal.valueOf(1500)),
-                        buildScreening(ironLegacy, "SCREEN-1", ZonedDateTime.now(ZoneId.of("Asia/Tokyo")).plusDays(2).withHour(17), BigDecimal.valueOf(1700))
+                        buildScreening(neonCarbon, "SCREEN-1", slot(baseDay, 0, 9), BigDecimal.valueOf(1800)),
+                        buildScreening(neonCarbon, "SCREEN-2", slot(baseDay, 0, 11), BigDecimal.valueOf(1800)),
+                        buildScreening(emeraldOdyssey, "SCREEN-3", slot(baseDay, 0, 13), BigDecimal.valueOf(1600)),
+                        buildScreening(midnightExpress, "SCREEN-4", slot(baseDay, 0, 15), BigDecimal.valueOf(1900)),
+                        buildScreening(auroraWaltz, "SCREEN-5", slot(baseDay, 0, 17), BigDecimal.valueOf(1700)),
+                        buildScreening(stardustKids, "SCREEN-1", slot(baseDay, 0, 19), BigDecimal.valueOf(1500)),
+                        buildScreening(cyberGarden, "SCREEN-2", slot(baseDay, 0, 21), BigDecimal.valueOf(1750)),
+                        buildScreening(crimsonLagoon, "SCREEN-3", slot(baseDay, 0, 23), BigDecimal.valueOf(1900)),
+                        buildScreening(silverStrings, "SCREEN-4", slot(baseDay, 1, 9), BigDecimal.valueOf(1600)),
+                        buildScreening(desertBloom, "SCREEN-5", slot(baseDay, 1, 11), BigDecimal.valueOf(1700)),
+                        buildScreening(polarLight, "SCREEN-1", slot(baseDay, 1, 13), BigDecimal.valueOf(1400)),
+                        buildScreening(moonlitCafe, "SCREEN-2", slot(baseDay, 1, 15), BigDecimal.valueOf(1650)),
+                        buildScreening(skyRunners, "SCREEN-3", slot(baseDay, 1, 17), BigDecimal.valueOf(1850)),
+                        buildScreening(pixelHeist, "SCREEN-4", slot(baseDay, 1, 19), BigDecimal.valueOf(1500)),
+                        buildScreening(azurePromise, "SCREEN-5", slot(baseDay, 1, 21), BigDecimal.valueOf(1500)),
+                        buildScreening(ironLegacy, "SCREEN-1", slot(baseDay, 1, 23), BigDecimal.valueOf(1700))
                 ));
             }
 
-            if (seatRepository.findByScreenNameOrderByRowLabelAscSeatNumberAsc("SCREEN-1").isEmpty()) {
-                Map<String, List<Integer>> layout = screen1Layout();
-                layout.forEach((row, numbers) -> numbers.forEach(num -> {
-                    Seat seat = new Seat();
-                    seat.setScreenName("SCREEN-1");
-                    seat.setRowLabel(row);
-                    seat.setSeatNumber(num);
-                    seatRepository.save(seat);
-                }));
+            List<String> screens = List.of("SCREEN-1", "SCREEN-2", "SCREEN-3", "SCREEN-4", "SCREEN-5");
+            for (String screen : screens) {
+                if (seatRepository.findByScreenNameOrderByRowLabelAscSeatNumberAsc(screen).isEmpty()) {
+                    Map<String, List<Integer>> layout = screen1Layout();
+                    layout.forEach((row, numbers) -> numbers.forEach(num -> {
+                        Seat seat = new Seat();
+                        seat.setScreenName(screen);
+                        seat.setRowLabel(row);
+                        seat.setSeatNumber(num);
+                        seatRepository.save(seat);
+                    }));
+                }
             }
         };
     }
@@ -238,6 +248,10 @@ public class DataInitializer {
         s.setStatus(ScreeningStatus.SCHEDULED);
         s.setBasePrice(price);
         return s;
+    }
+
+    private ZonedDateTime slot(ZonedDateTime baseDay, int dayOffset, int hour) {
+        return baseDay.plusDays(dayOffset).withHour(hour);
     }
 
     private Map<String, List<Integer>> screen1Layout() {

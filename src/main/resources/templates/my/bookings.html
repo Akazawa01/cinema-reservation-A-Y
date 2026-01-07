@@ -18,6 +18,7 @@
         <th>飲食</th>
         <th>合計</th>
         <th>ステータス</th>
+        <th>QRコード</th>
         <th>作成日時</th>
     </tr>
     </thead>
@@ -39,10 +40,16 @@
         </td>
         <td th:text="${b.totalPrice}"></td>
         <td th:text="${b.status}"></td>
+        <td>
+            <span th:if="${qrImages[b.id]}">
+                <img th:src="'data:image/png;base64,' + ${qrImages[b.id]}" alt="QR Code" style="width:90px;height:90px;"/>
+            </span>
+            <span th:unless="${qrImages[b.id]}">-</span>
+        </td>
         <td th:text="${#temporals.format(b.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
     </tr>
     <tr th:if="${#lists.isEmpty(bookings)}">
-        <td colspan="8">予約がありません。</td>
+        <td colspan="9">予約がありません。</td>
     </tr>
     </tbody>
 </table>

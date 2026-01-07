@@ -4,23 +4,251 @@
     <meta charset="UTF-8"/>
     <title>座席選択</title>
     <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: "Noto Sans JP", system-ui, -apple-system, "Segoe UI", sans-serif;
+            background: #241c24;
+            color: #f5f2ee;
+        }
+        .page {
+            max-width: 1100px;
+            margin: 24px auto 64px;
+            padding: 0 16px;
+        }
+        h1 {
+            margin: 0 0 8px;
+            font-size: 26px;
+            letter-spacing: 0.04em;
+        }
+        .meta {
+            margin: 0 0 16px;
+            color: #d6d1cb;
+        }
+        .alert {
+            background: #40222b;
+            border: 1px solid #ff6b6b;
+            color: #ffb6b6;
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+        form {
+            background: #2c2430;
+            border: 1px solid #4b3d4a;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.24);
+        }
+        .seat-legend {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .screen-bar {
+            height: 4px;
+            background: #f5f2ee;
+            border-radius: 4px;
+            width: 60%;
+            margin: 0 auto 12px;
+            position: relative;
+        }
+        .screen-bar::after {
+            content: "スクリーン";
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            color: #d6d1cb;
+        }
+        .seat-map-wrapper {
+            background: #241c24;
+            border: 1px solid #6a5a65;
+            border-radius: 16px;
+            padding: 24px 16px 32px;
+            position: relative;
+        }
+        .seat-map {
+            display: grid;
+            grid-template-columns: 28px 1fr 28px;
+            gap: 12px;
+            justify-items: center;
+        }
+        .seat-grid {
+            width: 100%;
+            max-width: 720px;
+            display: grid;
+            grid-template-columns: 18px repeat(24, minmax(18px, 1fr)) 18px;
+            gap: 6px 4px;
+            align-items: center;
+            justify-items: center;
+            padding: 8px 0 0;
+        }
+        .row-label {
+            font-weight: 700;
+            color: #f5f2ee;
+            justify-self: end;
+        }
+        .row-label-right {
+            justify-self: start;
+        }
+        .seat {
+            position: relative;
+            display: inline-block;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            background: #f5f2ee;
+            color: #241c24;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: center;
+            line-height: 28px;
+            cursor: pointer;
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.35);
+        }
+        .seat input { display: none; }
+        .seat:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.38);
+        }
+        .seat.selected { background: #f5c04c; color: #241c24; }
+        .seat.disabled {
+            background: #6d636d;
+            color: #2c2430;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        .seat.spacer {
+            visibility: hidden;
+            width: 28px;
+            height: 28px;
+        }
+        .legend {
+            display: flex;
+            gap: 12px;
+            font-size: 12px;
+            color: #d6d1cb;
+        }
+        .legend > div {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .legend-swatch {
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+        }
+        .cta { margin-top: 20px; }
+        .cta button {
+            background: #f5c04c;
+            color: #241c24;
+            font-weight: 700;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 15px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+        }
+        .cta button:hover { background: #ffd05c; }
+        .concessions {
+            margin-top: 18px;
+            display: grid;
+            gap: 10px;
+            color: #d6d1cb;
+        }
+        .concession-row {
+            display: grid;
+            grid-template-columns: minmax(360px, 1fr) minmax(160px, 0.6fr) minmax(180px, 0.7fr);
+            gap: 14px;
+            align-items: start;
+        }
+        .concession-row label {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            white-space: nowrap;
+        }
+        .concession-row .label-text {
+            min-width: 64px;
+            flex-shrink: 0;
+            line-height: 1.2;
+            text-align: left;
+        }
+        .select-wrap { position: relative; display: inline-flex; align-items: center; }
+        .concession-row .select-wrap,
+        .concession-row input {
+            width: 100%;
+        }
+        .concessions input,
+        .concessions select {
+            border-radius: 6px;
+            border: 1px solid #4b3d4a;
+            padding: 6px;
+            background: #1d161f;
+            color: #f5f2ee;
+            min-width: 180px;
+            cursor: pointer;
+            appearance: menulist;
+            -webkit-appearance: menulist;
+            -moz-appearance: menulist;
+        }
+        /* セレクトだけ視認性を高くする */
+        .concessions select {
+            background: #f5f2ee;
+            color: #1a1a1a;
+            border: 1px solid #6a5a65;
+        }
+        .concessions select option { color: #1a1a1a; }
+        .note {
+            text-align: right;
+            margin-top: 8px;
+            color: #b6b0a9;
+            font-size: 12px;
+        }
+    </style>
 </head>
 <body>
-<h1 th:text="${screening.movie.title} + ' / ' + ${screening.screenName}"></h1>
-<p>開始: <span th:text="${#temporals.format(screening.startAt, 'yyyy-MM-dd HH:mm')}"></span></p>
-<div th:if="${error}" style="color:#ffa7a7;" th:text="${error}"></div>
+<div class="page">
+    <h1 th:text="${screening.movie.title} + ' / ' + ${screening.screenName}"></h1>
+    <p class="meta">開始: <span th:text="${#temporals.format(screening.startAt, 'yyyy-MM-dd HH:mm')}"></span></p>
+    <div th:if="${error}" class="alert" th:text="${error}"></div>
 
-<form th:action="@{/bookings}" method="post" th:object="${bookingRequest}">
-    <input type="hidden" name="screeningId" th:value="${screening.id}" />
-    <div class="screen-label">SCREEN 1</div>
-    <div class="seat-map">
-        <div th:each="rowEntry : ${seatRows}">
-            <div class="seat-row" th:data-row="${rowEntry.key}">
-                <div class="row-label" th:text="${rowEntry.key}"></div>
+    <form th:action="@{/bookings}" method="post" th:object="${bookingRequest}">
+        <input type="hidden" name="screeningId" th:value="${screening.id}" />
+
+        <div class="seat-legend">
+            <div class="legend">
+                <div><span class="legend-swatch" style="background:#f5f2ee;"></span>空席</div>
+                <div><span class="legend-swatch" style="background:#6d636d;"></span>予約済み</div>
+                <div><span class="legend-swatch" style="background:#f5c04c;"></span>選択中</div>
+            </div>
+            <div class="note">最大10席まで選択可能</div>
+        </div>
+
+        <div class="seat-map-wrapper">
+            <div class="screen-bar"></div>
+            <div class="seat-map">
+                <div class="row-label column-left" aria-hidden="true"></div>
+                <div class="seat-grid" id="seat-grid"></div>
+                <div class="row-label row-label-right column-right" aria-hidden="true"></div>
+            </div>
+        </div>
+
+        <!-- Thymeleaf で生成した元データ（JSで再配置するため非表示で保持） -->
+        <div id="seat-source" style="display:none;">
+            <div th:each="rowEntry : ${seatRows}" class="seat-row" th:data-row="${rowEntry.key}">
                 <div class="seat-row-grid" th:data-row="${rowEntry.key}">
                     <label th:each="seat : ${rowEntry.value}"
-                           th:classappend="${#lists.contains(reservedSeatIds, seat.id)} ? 'disabled'"
-                           th:data-seat="${seat.seatNumber}">
+                           th:classappend="${#lists.contains(reservedSeatIds, seat.id)} ? ' disabled'"
+                           th:data-seat="${seat.seatNumber}" th:data-row="${rowEntry.key}">
                         <input type="checkbox" name="seatIds" th:value="${seat.id}"
                                th:disabled="${#lists.contains(reservedSeatIds, seat.id)}"/>
                         <span th:text="${seat.seatNumber}"></span>
@@ -28,77 +256,163 @@
                 </div>
             </div>
         </div>
-        <div th:if="${#lists.isEmpty(seatRows)}" class="seat-empty">座席情報がありません</div>
-    </div>
-    <h3>飲食物の事前予約（任意）</h3>
-    <div>
-        <label>商品名 <input type="text" name="concessions[0].itemName" value="ポップコーンM"/></label>
-        <label>数量 <input type="number" name="concessions[0].quantity" value="1" min="1" max="20"/></label>
-        <label>単価 <input type="number" step="0.01" name="concessions[0].unitPrice" value="600"/></label>
-    </div>
-    <div>
-        <label>商品名 <input type="text" name="concessions[1].itemName" value="ドリンクM"/></label>
-        <label>数量 <input type="number" name="concessions[1].quantity" value="1" min="1" max="20"/></label>
-        <label>単価 <input type="number" step="0.01" name="concessions[1].unitPrice" value="450"/></label>
-    </div>
-    <button type="submit">予約する（上限10席）</button>
-</form>
+
+        <h3 style="margin-top:20px;">飲食物の事前予約（任意）</h3>
+        <div class="concessions">
+            <div class="concession-row">
+                <label><span class="label-text">フード</span>
+                    <span class="select-wrap">
+                        <select name="concessions[0].itemName" data-kind="food">
+                        <option value="ポップコーンM" selected>ポップコーンM</option>
+                        <option value="ポップコーンL">ポップコーンL</option>
+                        <option value="キャラメルポップコーン">キャラメルポップコーン</option>
+                        <option value="チーズポップコーン">チーズポップコーン</option>
+                        <option value="塩ポップコーン">塩ポップコーン</option>
+                        <option value="ホットドッグ">ホットドッグ</option>
+                        <option value="チリドッグ">チリドッグ</option>
+                        <option value="チーズホットドッグ">チーズホットドッグ</option>
+                        <option value="ナチョス">ナチョス</option>
+                        <option value="チーズナチョス">チーズナチョス</option>
+                        <option value="チリチーズナチョス">チリチーズナチョス</option>
+                        <option value="フライドポテト">フライドポテト</option>
+                        <option value="バター醤油ポテト">バター醤油ポテト</option>
+                        <option value="スパイシーポテト">スパイシーポテト</option>
+                        <option value="枝豆">枝豆</option>
+                        <option value="からあげ">からあげ</option>
+                        <option value="チキンナゲット">チキンナゲット</option>
+                        <option value="オニオンリング">オニオンリング</option>
+                        <option value="プレッツェル">プレッツェル</option>
+                        <option value="チュロス">チュロス</option>
+                        </select>
+                    </span>
+                </label>
+                <label><span class="label-text">数量</span><input type="number" name="concessions[0].quantity" value="1" min="1" max="20"/></label>
+                <label><span class="label-text">単価</span><input type="number" step="0.01" name="concessions[0].unitPrice" value="600"/></label>
+            </div>
+            <div class="concession-row">
+                <label><span class="label-text">ドリンク</span>
+                    <span class="select-wrap">
+                        <select name="concessions[1].itemName" data-kind="drink">
+                        <option value="ドリンクM" selected>ドリンクM</option>
+                        <option value="ドリンクL">ドリンクL</option>
+                        <option value="コーラ">コーラ</option>
+                        <option value="コーラゼロ">コーラゼロ</option>
+                        <option value="ジンジャーエール">ジンジャーエール</option>
+                        <option value="オレンジジュース">オレンジジュース</option>
+                        <option value="アップルジュース">アップルジュース</option>
+                        <option value="グレープジュース">グレープジュース</option>
+                        <option value="レモネード">レモネード</option>
+                        <option value="アイスティー">アイスティー</option>
+                        <option value="ホットティー">ホットティー</option>
+                        <option value="ブラックコーヒー">ブラックコーヒー</option>
+                        <option value="カフェラテ">カフェラテ</option>
+                        <option value="キャラメルラテ">キャラメルラテ</option>
+                        <option value="抹茶ラテ">抹茶ラテ</option>
+                        <option value="ミルクティー">ミルクティー</option>
+                        <option value="ウーロン茶">ウーロン茶</option>
+                        <option value="ジャスミン茶">ジャスミン茶</option>
+                        <option value="ミネラルウォーター">ミネラルウォーター</option>
+                        <option value="スパークリングウォーター">スパークリングウォーター</option>
+                        <option value="エナジードリンク">エナジードリンク</option>
+                        <option value="スポーツドリンク">スポーツドリンク</option>
+                        <option value="ホットココア">ホットココア</option>
+                        <option value="アイスココア">アイスココア</option>
+                        <option value="バニラシェイク">バニラシェイク</option>
+                        <option value="チョコシェイク">チョコシェイク</option>
+                        <option value="ストロベリーシェイク">ストロベリーシェイク</option>
+                        <option value="メロンソーダ">メロンソーダ</option>
+                        <option value="クリームソーダ">クリームソーダ</option>
+                        <option value="レモンスカッシュ">レモンスカッシュ</option>
+                        </select>
+                    </span>
+                </label>
+                <label><span class="label-text">数量</span><input type="number" name="concessions[1].quantity" value="1" min="1" max="20"/></label>
+                <label><span class="label-text">単価</span><input type="number" step="0.01" name="concessions[1].unitPrice" value="450"/></label>
+            </div>
+        </div>
+        <div class="cta">
+            <button type="submit">予約する（上限10席）</button>
+        </div>
+    </form>
+</div>
 
 <script>
-    // 座席レイアウトをフロント側で整形して図に近づける
+    // HTML に一旦描画された label を集め、JS で所定の位置に再配置する
     (function() {
-        // ブループリント: 24列のグリッド上に座席番号またはnull(空白)を並べる
+        const grid = document.getElementById('seat-grid');
+
+        // blueprint: 24列グリッドで null は空白
+        // 既存データを壊さないよう、座席番号は DataInitializer の定義（A-D:6-18, E-L:4-20, M-O:1-10, P/Q:1-4）をそのまま利用。
         const blueprint = {
             A: [null,null,null,6,7,8,9,10,11,12,13,14,15,16,17,18,null,null,null,null,null,null,null,null],
-            B: [null,null,6,7,8,9,10,11,12,13,14,15,16,17,18,null,null,null,null,null,null,null,null,null],
-            C: [null,6,7,8,9,10,11,12,13,14,15,16,17,18,null,null,null,null,null,null,null,null,null,null],
-            D: [6,7,8,9,10,11,12,13,14,15,16,17,18,null,null,null,null,null,null,null,null,null,null],
-            E: [4,5,6,7,8,9,10,11,12,13,14,15,16,null,17,18,19,20,null,null,null,null,null,null],
-            F: [4,5,6,7,8,9,10,11,12,13,14,15,16,null,17,18,19,20,null,null,null,null,null,null],
-            G: [4,5,6,7,8,9,10,11,12,13,14,15,16,null,17,18,19,20,null,null,null,null,null,null],
-            H: [4,5,6,7,8,9,10,11,12,13,14,15,16,null,17,18,19,20,null,null,null,null,null,null],
-            I: [4,5,6,7,8,9,10,11,12,13,14,15,16,null,17,18,19,20,null,null,null,null,null,null],
-            J: [4,5,6,7,8,9,10,11,12,13,14,15,16,null,17,18,19,20,null,null,null,null,null,null],
-            K: [4,5,6,7,8,9,10,11,12,13,14,15,16,null,17,18,19,20,null,null,null,null,null,null],
-            L: [4,5,6,7,8,9,10,11,12,13,14,15,16,null,17,18,19,20,null,null,null,null,null,null],
-            M: [null,null,1,2,3,4,5,null,6,7,8,9,10,null,null,null,null,null,null,null,null,null,null],
-            N: [null,null,1,2,3,4,5,null,6,7,8,9,10,null,null,null,null,null,null,null,null,null,null],
-            O: [null,null,1,2,3,4,5,null,6,7,8,9,10,null,null,null,null,null,null,null,null,null,null],
-            P: [null,null,null,1,2,3,4,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],
-            Q: [null,null,null,1,2,3,4,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+            B: [null,null,null,6,7,8,9,10,11,12,13,14,15,16,17,18,null,null,null,null,null,null,null,null],
+            C: [null,null,null,6,7,8,9,10,11,12,13,14,15,16,17,18,null,null,null,null,null,null,null,null],
+            D: [null,null,null,6,7,8,9,10,11,12,13,14,15,16,17,18,null,null,null,null,null,null,null,null],
+            E: [null,4,5,6,7,8,9,10,11,12,13,14,15,16,null,17,18,19,20,null,null,null,null,null],
+            F: [null,4,5,6,7,8,9,10,11,12,13,14,15,16,null,17,18,19,20,null,null,null,null,null],
+            G: [null,4,5,6,7,8,9,10,11,12,13,14,15,16,null,17,18,19,20,null,null,null,null,null],
+            H: [null,4,5,6,7,8,9,10,11,12,13,14,15,16,null,17,18,19,20,null,null,null,null,null],
+            I: [null,4,5,6,7,8,9,10,11,12,13,14,15,16,null,17,18,19,20,null,null,null,null,null],
+            J: [null,4,5,6,7,8,9,10,11,12,13,14,15,16,null,17,18,19,20,null,null,null,null,null],
+            K: [null,4,5,6,7,8,9,10,11,12,13,14,15,16,null,17,18,19,20,null,null,null,null,null],
+            L: [null,4,5,6,7,8,9,10,11,12,13,14,15,16,null,17,18,19,20,null,null,null,null,null],
+            M: [null,null,null,1,2,3,4,null,5,6,7,8,9,10,null,null,null,null,null,null,null,null,null],
+            N: [null,null,null,1,2,3,4,null,5,6,7,8,9,10,null,null,null,null,null,null,null,null,null],
+            O: [null,null,null,1,2,3,4,null,5,6,7,8,9,10,null,null,null,null,null,null,null,null,null],
+            P: [null,null,null,null,1,2,3,4,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],
+            Q: [null,null,null,null,1,2,3,4,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
         };
 
-        document.querySelectorAll('.seat-row').forEach(rowContainer => {
-            const row = rowContainer.dataset.row;
-            const grid = rowContainer.querySelector('.seat-row-grid');
-            const seatMap = {};
-            grid.querySelectorAll('label').forEach(label => {
-                seatMap[Number(label.dataset.seat)] = label;
-            });
-            grid.innerHTML = '';
-            const line = blueprint[row];
-            if (line) {
-                line.forEach(slot => {
-                    if (slot === null) {
-                        const spacer = document.createElement('span');
-                        spacer.className = 'seat-spacer';
-                        grid.appendChild(spacer);
-                    } else {
-                        const label = seatMap[slot];
-                        if (label) {
-                            grid.appendChild(label);
-                        } else {
-                            const placeholder = document.createElement('span');
-                            placeholder.className = 'seat-placeholder';
-                            placeholder.textContent = slot.toString().padStart(2, '0');
-                            grid.appendChild(placeholder);
-                        }
-                    }
-                });
-            } else {
-                Object.values(seatMap).sort((a, b) => Number(a.dataset.seat) - Number(b.dataset.seat))
-                    .forEach(label => grid.appendChild(label));
+        // 既存 label を Thymeleaf で生成済みの DOM から取得
+        const labelMap = {};
+        document.querySelectorAll('.seat-row-grid label, label[th\\:each]').forEach(label => {
+            const row = label.closest('[data-row]')?.dataset.row || label.getAttribute('data-row');
+            const seatNo = Number(label.dataset.seat);
+            if (!row || Number.isNaN(seatNo)) return;
+            if (!labelMap[row]) labelMap[row] = {};
+            labelMap[row][seatNo] = label;
+            label.classList.add('seat');
+            const checkbox = label.querySelector('input[type="checkbox"]');
+            if (checkbox?.disabled) {
+                label.classList.add('disabled');
             }
+            checkbox?.addEventListener('change', () => {
+                label.classList.toggle('selected', checkbox.checked);
+            });
+        });
+
+        grid.innerHTML = '';
+
+        Object.keys(labelMap).sort().forEach(row => {
+            const left = document.createElement('div');
+            left.className = 'row-label';
+            left.textContent = row;
+            grid.appendChild(left);
+
+            const line = blueprint[row] ?? [];
+            for (let col = 0; col < 24; col++) {
+                const seatNum = line[col];
+                if (seatNum === null || seatNum === undefined) {
+                    const spacer = document.createElement('span');
+                    spacer.className = 'seat spacer';
+                    grid.appendChild(spacer);
+                    continue;
+                }
+                const label = labelMap[row]?.[seatNum];
+                if (label) {
+                    grid.appendChild(label);
+                } else {
+                    const placeholder = document.createElement('span');
+                    placeholder.className = 'seat disabled';
+                    placeholder.textContent = seatNum.toString();
+                    grid.appendChild(placeholder);
+                }
+            }
+
+            const right = document.createElement('div');
+            right.className = 'row-label row-label-right';
+            right.textContent = row;
+            grid.appendChild(right);
         });
 
         // クライアント側バリデーション：1〜10席
@@ -114,6 +428,77 @@
                 e.preventDefault();
                 alert('座席は最大10席までです。選択を減らしてください。');
             }
+        });
+
+        const priceCatalog = {
+            food: {
+                'ポップコーンM': 600,
+                'ポップコーンL': 700,
+                'キャラメルポップコーン': 680,
+                'チーズポップコーン': 680,
+                '塩ポップコーン': 580,
+                'ホットドッグ': 650,
+                'チリドッグ': 700,
+                'チーズホットドッグ': 700,
+                'ナチョス': 620,
+                'チーズナチョス': 680,
+                'チリチーズナチョス': 720,
+                'フライドポテト': 520,
+                'バター醤油ポテト': 560,
+                'スパイシーポテト': 560,
+                '枝豆': 450,
+                'からあげ': 600,
+                'チキンナゲット': 580,
+                'オニオンリング': 520,
+                'プレッツェル': 500,
+                'チュロス': 520
+            },
+            drink: {
+                'ドリンクM': 450,
+                'ドリンクL': 520,
+                'コーラ': 480,
+                'コーラゼロ': 480,
+                'ジンジャーエール': 480,
+                'オレンジジュース': 480,
+                'アップルジュース': 480,
+                'グレープジュース': 480,
+                'レモネード': 500,
+                'アイスティー': 470,
+                'ホットティー': 470,
+                'ブラックコーヒー': 470,
+                'カフェラテ': 520,
+                'キャラメルラテ': 550,
+                '抹茶ラテ': 550,
+                'ミルクティー': 520,
+                'ウーロン茶': 450,
+                'ジャスミン茶': 450,
+                'ミネラルウォーター': 300,
+                'スパークリングウォーター': 350,
+                'エナジードリンク': 620,
+                'スポーツドリンク': 480,
+                'ホットココア': 520,
+                'アイスココア': 520,
+                'バニラシェイク': 600,
+                'チョコシェイク': 600,
+                'ストロベリーシェイク': 600,
+                'メロンソーダ': 500,
+                'クリームソーダ': 550,
+                'レモンスカッシュ': 500
+            }
+        };
+
+        document.querySelectorAll('.concession-row select').forEach(select => {
+            const row = select.closest('.concession-row');
+            const priceInput = row?.querySelector('input[name$=".unitPrice"]');
+            const applyPrice = () => {
+                const kind = select.dataset.kind;
+                const price = priceCatalog[kind]?.[select.value];
+                if (priceInput && price != null) {
+                    priceInput.value = price;
+                }
+            };
+            applyPrice();
+            select.addEventListener('change', applyPrice);
         });
     })();
 </script>

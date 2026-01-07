@@ -3,33 +3,231 @@
 <head>
     <meta charset="UTF-8"/>
     <title>予約完了</title>
+    <style>
+        :root {
+            --bg: #201923;
+            --bg-accent: #2d2233;
+            --card: #2a2330;
+            --line: #4b3d4a;
+            --ink: #f5f2ee;
+            --muted: #c7c1b9;
+            --brand: #f5c04c;
+            --brand-strong: #ffcf66;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: "Noto Sans JP", system-ui, -apple-system, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top, #35273a, var(--bg) 55%);
+            color: var(--ink);
+        }
+        .page {
+            max-width: 980px;
+            margin: 32px auto 72px;
+            padding: 0 16px;
+        }
+        .hero {
+            background: linear-gradient(120deg, #3b2b3f, #2a2330 60%, #2a2636);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: 0 14px 30px rgba(0,0,0,0.35);
+        }
+        .hero-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .hero h1 {
+            font-size: 28px;
+            margin: 0;
+            letter-spacing: 0.06em;
+        }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(245,192,76,0.16);
+            border: 1px solid rgba(245,192,76,0.5);
+            color: var(--brand-strong);
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+        .summary-card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 14px;
+        }
+        .summary-card .label {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+        .summary-card .value {
+            font-size: 18px;
+            font-weight: 700;
+        }
+        .main-grid {
+            display: grid;
+            grid-template-columns: minmax(260px, 320px) 1fr;
+            gap: 18px;
+            margin-top: 18px;
+        }
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 18px;
+        }
+        .panel h3 {
+            margin: 0 0 12px;
+            font-size: 16px;
+            color: var(--muted);
+            letter-spacing: 0.04em;
+        }
+        .qr-box {
+            display: grid;
+            gap: 12px;
+            justify-items: center;
+        }
+        .qr-frame {
+            background: #ffffff;
+            padding: 12px;
+            border-radius: 14px;
+            box-shadow: 0 10px 24px rgba(0,0,0,0.25);
+        }
+        .qr-frame img {
+            display: block;
+            width: 180px;
+            height: 180px;
+        }
+        .chips {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            gap: 8px;
+        }
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            background: var(--bg-accent);
+            border: 1px solid rgba(255,255,255,0.08);
+            color: var(--ink);
+        }
+        .note {
+            margin-top: 18px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+        .cta {
+            margin-top: 16px;
+        }
+        .cta a {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 10px;
+            background: var(--brand);
+            color: #201923;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+        }
+        .reveal {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        .reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        @media (max-width: 860px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            .qr-frame img {
+                width: 160px;
+                height: 160px;
+            }
+        }
+    </style>
 </head>
 <body>
-<h1>予約完了</h1>
-<p>予約ID: <span th:text="${booking.id}"></span></p>
-<p>ステータス: <span th:text="${booking.status}"></span></p>
-<p>合計金額: <span th:text="${booking.totalPrice}"></span> 円</p>
-<p>QRコード（受取時に提示）:</p>
-<div th:if="${qrImage}">
-    <img th:src="'data:image/png;base64,' + ${qrImage}" alt="QR Code"/>
+<div class="page">
+    <section class="hero reveal" data-reveal>
+        <div class="hero-header">
+            <h1>予約完了</h1>
+            <div class="badge">予約受付済み</div>
+        </div>
+        <div class="summary-grid">
+            <div class="summary-card">
+                <div class="label">予約ID</div>
+                <div class="value" th:text="${booking.id}"></div>
+            </div>
+            <div class="summary-card">
+                <div class="label">ステータス</div>
+                <div class="value" th:text="${booking.status}"></div>
+            </div>
+            <div class="summary-card">
+                <div class="label">合計金額</div>
+                <div class="value"><span th:text="${booking.totalPrice}"></span> 円</div>
+            </div>
+        </div>
+        <div class="main-grid">
+            <div class="panel reveal" data-reveal>
+                <h3>QRコード（受取時に提示）</h3>
+                <div class="qr-box">
+                    <div class="qr-frame" th:if="${qrImage}">
+                        <img th:src="'data:image/png;base64,' + ${qrImage}" alt="QR Code"/>
+                    </div>
+                    <div th:unless="${qrImage}">
+                        <strong th:text="${booking.qrCodeData}"></strong>
+                    </div>
+                </div>
+            </div>
+            <div class="panel reveal" data-reveal>
+                <h3>選択座席</h3>
+                <ul class="chips">
+                    <li class="chip" th:each="seat : ${booking.seats}" th:text="${seat.seat.rowLabel + seat.seat.seatNumber}"></li>
+                    <li class="chip" th:if="${#lists.isEmpty(booking.seats)}">座席情報なし</li>
+                </ul>
+
+                <h3 style="margin-top:16px;">飲食物予約</h3>
+                <ul class="chips">
+                    <li class="chip" th:each="c : ${concessions}" th:text="${c.itemName + ' x ' + c.quantity}"></li>
+                    <li class="chip" th:if="${#lists.isEmpty(concessions)}">飲食物の事前予約はありません</li>
+                </ul>
+            </div>
+        </div>
+        <p class="note">店舗に通知済みです。入場時にQRコードを提示してください。</p>
+        <div class="cta">
+            <a href="/">トップへ戻る</a>
+        </div>
+    </section>
 </div>
-<div th:unless="${qrImage}">
-    <strong th:text="${booking.qrCodeData}"></strong>
-</div>
-
-<h3>選択座席</h3>
-<ul>
-    <li th:each="seat : ${booking.seats}" th:text="${seat.seat.rowLabel + seat.seat.seatNumber}"></li>
-    <li th:if="${#lists.isEmpty(booking.seats)}">座席情報なし</li>
-</ul>
-
-<h3>飲食物予約</h3>
-<ul>
-    <li th:each="c : ${concessions}" th:text="${c.itemName + ' x ' + c.quantity}"></li>
-    <li th:if="${#lists.isEmpty(concessions)}">飲食物の事前予約はありません</li>
-</ul>
-
-<p>店舗に通知済みです。入場時にQRコードを提示してください。</p>
-<a href="/">トップへ戻る</a>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const items = Array.from(document.querySelectorAll('[data-reveal]'));
+        items.forEach((item, index) => {
+            setTimeout(() => item.classList.add('is-visible'), 120 * index);
+        });
+    });
+</script>
 </body>
 </html>
