@@ -6,6 +6,7 @@ DROP TABLE IF EXISTS seat CASCADE;
 DROP TABLE IF EXISTS screening CASCADE;
 DROP TABLE IF EXISTS movie_tag CASCADE;
 DROP TABLE IF EXISTS movie CASCADE;
+DROP TABLE IF EXISTS staff_shift CASCADE;
 DROP TABLE IF EXISTS app_user CASCADE;
 
 CREATE TABLE app_user (
@@ -79,6 +80,16 @@ CREATE TABLE concession_order (
     item_name VARCHAR(120) NOT NULL,
     quantity INT NOT NULL,
     unit_price NUMERIC(10,2) NOT NULL
+);
+
+CREATE TABLE staff_shift (
+    id SERIAL PRIMARY KEY,
+    staff_id INT NOT NULL REFERENCES app_user(id),
+    date DATE NOT NULL,
+    start_time TIME NOT NULL,
+    end_time TIME NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 CREATE TABLE notification_log (

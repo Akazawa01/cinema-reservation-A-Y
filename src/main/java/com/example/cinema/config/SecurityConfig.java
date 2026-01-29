@@ -12,6 +12,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -34,12 +35,19 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/actuator/**"))
                 .cors(Customizer.withDefaults())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/css/**", "/js/**", "/images/**", "/actuator/health", "/signup").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/screenings/**").authenticated()
+                        .requestMatchers("/", "/css/**", "/js/**", "/images/**", "/actuator/health", "/signup", "/login").permitAll()
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/staff/**").hasRole("STAFF")
+                        .requestMatchers("/customer/**", "/reservation/**", "/my/**").hasRole("CUSTOMER")
+                        .requestMatchers(HttpMethod.GET, "/screenings/**").hasRole("CUSTOMER")
+                        .requestMatchers(HttpMethod.POST, "/bookings").hasRole("CUSTOMER")
                         .requestMatchers("/actuator/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
-                .formLogin(Customizer.withDefaults())
+                .formLogin(form -> form
+                        .loginPage("/login")
+                        .successHandler(authenticationSuccessHandler())
+                        .permitAll())
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));
         return http.build();
     }
@@ -53,6 +61,11 @@ public class SecurityConfig {
     public JwtDecoder jwtDecoder() {
         byte[] key = jwtSecret.getBytes(StandardCharsets.UTF_8);
         return NimbusJwtDecoder.withSecretKey(new SecretKeySpec(key, "HmacSHA256")).build();
+    }
+
+    @Bean
+    public AuthenticationSuccessHandler authenticationSuccessHandler() {
+        return new RoleBasedAuthenticationSuccessHandler();
     }
 
     @Bean

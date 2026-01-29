@@ -25,8 +25,8 @@ public class SignupController {
 
     @PostMapping({"/signup", "/signup/"})
     public String signup(@Valid @ModelAttribute("signupRequest") SignupRequest request,
-                         BindingResult bindingResult,
-                         Model model) {
+        BindingResult bindingResult,
+        Model model) {
         if (bindingResult.hasErrors()) {
             return "auth/signup";
         }
