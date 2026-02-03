@@ -5,11 +5,11 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/cinema_reservation
     username: postgres
-    password: 0001
+    password: postgres
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
-      ddl-auto: none
+      ddl-auto: update
     properties:
       hibernate:
         format_sql: true
@@ -23,10 +23,10 @@ spring:
       mode: always
       schema-locations: classpath:/schema.sql
       data-locations: classpath:/data.sql
-  ai:
-    openai:
-      api-key: ${OPENAI_API_KEY:}
-      base-url: ${OPENAI_BASE_URL:https://api.openai.com}
+  # ai:
+  #   openai:
+  #     api-key: ${OPENAI_API_KEY:}
+  #     base-url: ${OPENAI_BASE_URL:https://api.openai.com}
 
 logging:
   level:

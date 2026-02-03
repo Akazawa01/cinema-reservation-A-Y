@@ -1,22 +1,22 @@
-body { font-family: Arial, sans-serif; margin: 1.5rem; background: #0f0f17; color: #e0f6ff; }
-h1, h2, h3 { color: #56f0c6; }
-a { color: #7be8ff; }
+body { font-family: Arial, sans-serif; margin: 1.5rem; background: #241c24; color: #e0f6ff; }
+h1, h2, h3 { color: #f5c04c; }
+a { color: #dea936; }
 .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
-.card { border: 1px solid #1f2a3a; padding: 1rem; border-radius: 8px; background: #141b26; }
+.card { border: 1px solid #1f2a3a; padding: 1rem; border-radius: 8px; background: #2c2430; }
 table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
 th, td { border: 1px solid #1f2a3a; padding: 0.5rem; text-align: left; }
 .search-form input, .search-form select { margin-right: 0.5rem; }
 .screen-label { text-align: center; margin: 1rem 0; font-size: 1.2rem; letter-spacing: 0.2rem; }
 .seat-map { display: flex; flex-direction: column; gap: 0.4rem; margin: 1rem auto; min-width: 720px; align-items: center; }
 .seat-row { display: flex; align-items: center; justify-content: center; gap: 0.6rem; width: 100%; }
-.row-label { width: 2.4rem; text-align: right; font-weight: bold; color: #9ad9c9; }
+.row-label { width: 2.4rem; text-align: right; font-weight: bold; color: #f5c04c; }
 .seat-row-grid { display: grid; grid-template-columns: repeat(24, 30px); gap: 6px; justify-content: center; align-items: center; }
 .seat-row-grid label,
 .seat-placeholder { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 26px; border-radius: 6px; background: #1a2433; border: 1px solid #1f2a3a; color: #e0f6ff; font-size: 11px; box-sizing: border-box; }
 .seat-row-grid label.disabled { background: #2d3647; color: #7c8aa3; }
 .seat-row-grid input { display: none; }
-.seat-row-grid label:has(input:checked) { background: #2fc59a; color: #0b1724; border-color: #14a37f; }
+.seat-row-grid label:has(input:checked) { background: #f5c04c; color: #0b1724; border-color: #14a37f; }
 .seat-spacer { width: 30px; height: 1px; display: inline-block; }
 .seat-empty { color: #ffa7a7; }
-button { background: #14a37f; color: #fff; border: none; padding: 0.6rem 1rem; border-radius: 6px; cursor: pointer; }
-button:hover { background: #0f8c6b; }
+button { background: #ca9c37; color: #fff; border: none; padding: 0.6rem 1rem; border-radius: 6px; cursor: pointer; }
+button:hover { background: #ca9c37; }

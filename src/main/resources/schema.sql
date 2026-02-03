@@ -7,8 +7,10 @@ DROP TABLE IF EXISTS screening CASCADE;
 DROP TABLE IF EXISTS movie_tag CASCADE;
 DROP TABLE IF EXISTS movie CASCADE;
 DROP TABLE IF EXISTS staff_shift CASCADE;
+DROP TABLE IF EXISTS reservation CASCADE;
 DROP TABLE IF EXISTS app_user CASCADE;
 
+-- app_user
 CREATE TABLE app_user (
     id SERIAL PRIMARY KEY,
     email VARCHAR(120) NOT NULL UNIQUE,
@@ -20,6 +22,7 @@ CREATE TABLE app_user (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- movie
 CREATE TABLE movie (
     id SERIAL PRIMARY KEY,
     title VARCHAR(160) NOT NULL,
@@ -29,7 +32,8 @@ CREATE TABLE movie (
     trailer_url VARCHAR(255),
     status VARCHAR(20) NOT NULL,
     release_date DATE,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    image_url VARCHAR(500)
 );
 
 CREATE TABLE movie_tag (
@@ -37,6 +41,7 @@ CREATE TABLE movie_tag (
     tag VARCHAR(50) NOT NULL
 );
 
+-- screening
 CREATE TABLE screening (
     id SERIAL PRIMARY KEY,
     movie_id INT NOT NULL REFERENCES movie(id),
@@ -48,6 +53,7 @@ CREATE TABLE screening (
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- seat
 CREATE TABLE seat (
     id SERIAL PRIMARY KEY,
     screen_name VARCHAR(40) NOT NULL,
@@ -56,6 +62,7 @@ CREATE TABLE seat (
     active BOOLEAN NOT NULL DEFAULT TRUE
 );
 
+-- booking
 CREATE TABLE booking (
     id SERIAL PRIMARY KEY,
     user_id INT NOT NULL REFERENCES app_user(id),
@@ -67,6 +74,7 @@ CREATE TABLE booking (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- booking_seat
 CREATE TABLE booking_seat (
     id SERIAL PRIMARY KEY,
     booking_id INT NOT NULL REFERENCES booking(id),
@@ -74,6 +82,7 @@ CREATE TABLE booking_seat (
     price NUMERIC(10,2) NOT NULL
 );
 
+-- concession_order
 CREATE TABLE concession_order (
     id SERIAL PRIMARY KEY,
     booking_id INT NOT NULL REFERENCES booking(id),
@@ -82,6 +91,7 @@ CREATE TABLE concession_order (
     unit_price NUMERIC(10,2) NOT NULL
 );
 
+-- staff_shift
 CREATE TABLE staff_shift (
     id SERIAL PRIMARY KEY,
     staff_id INT NOT NULL REFERENCES app_user(id),
@@ -92,6 +102,7 @@ CREATE TABLE staff_shift (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- notification_log
 CREATE TABLE notification_log (
     id SERIAL PRIMARY KEY,
     booking_id INT REFERENCES booking(id),
@@ -99,4 +110,15 @@ CREATE TABLE notification_log (
     status VARCHAR(50) NOT NULL,
     payload TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- reservation
+CREATE TABLE reservation (
+    id SERIAL PRIMARY KEY,
+    staff_id INT NOT NULL REFERENCES app_user(id),
+    date DATE NOT NULL,
+    time_slot VARCHAR(20) NOT NULL,
+    menu VARCHAR(255) NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );

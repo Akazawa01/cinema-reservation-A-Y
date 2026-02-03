@@ -147,22 +147,22 @@ public class RolePageController {
         return "redirect:/staff/shifts?success=shiftDeleted";
     }
 
-    @GetMapping("/reservation/new")
-    public String reservationForm(Model model) {
-        Map<String, Object> reservation = new HashMap<>();
-        reservation.put("id", null);
-        reservation.put("staff", null);
-        reservation.put("date", null);
-        reservation.put("timeSlot", null);
-        reservation.put("menu", null);
-        model.addAttribute("reservation", reservation);
-        model.addAttribute("staffs", List.of());
-        return "reservation_form";
-    }
+    // @GetMapping("/reservation/new")
+    // public String reservationForm(Model model) {
+    //     Map<String, Object> reservation = new HashMap<>();
+    //     reservation.put("id", null);
+    //     reservation.put("staff", null);
+    //     reservation.put("date", null);
+    //     reservation.put("timeSlot", null);
+    //     reservation.put("menu", null);
+    //     model.addAttribute("reservation", reservation);
+    //     model.addAttribute("staffs", List.of());
+    //     return "reservation_form";
+    // }
 
-    @GetMapping("/reservation/history")
-    public String reservationHistory(Model model) {
-        model.addAttribute("userReservations", List.of());
-        return "reservation_history";
-    }
+    // @GetMapping("/reservation/history")
+    // public String reservationHistory(Model model) {
+    //     model.addAttribute("userReservations", List.of());
+    //     return "reservation_history";
+    // }
 }

@@ -39,6 +39,7 @@ public class DataInitializer {
             if (movieRepository.count() == 0) {
                 Movie neonCarbon = new Movie();
                 neonCarbon.setTitle("ネオン・カーボン");
+                neonCarbon.setImageUrl("/images/neon.png");
                 neonCarbon.setDescription("未来都市を舞台にしたサイバースリラー。");
                 neonCarbon.setDurationMinutes(128);
                 neonCarbon.setRating("PG12");
@@ -49,6 +50,7 @@ public class DataInitializer {
 
                 Movie emeraldOdyssey = new Movie();
                 emeraldOdyssey.setTitle("エメラルド・オデッセイ");
+                emeraldOdyssey.setImageUrl("/images/emerald.png");
                 emeraldOdyssey.setDescription("深海探索ドキュメンタリー。");
                 emeraldOdyssey.setDurationMinutes(102);
                 emeraldOdyssey.setRating("G");
@@ -59,6 +61,7 @@ public class DataInitializer {
 
                 Movie midnightExpress = new Movie();
                 midnightExpress.setTitle("ミッドナイト・エクスプレス");
+                midnightExpress.setImageUrl("/images/midnight.png");
                 midnightExpress.setDescription("真夜中の高速バスで起きる密室サスペンス。");
                 midnightExpress.setDurationMinutes(110);
                 midnightExpress.setRating("R15");
@@ -69,6 +72,7 @@ public class DataInitializer {
 
                 Movie auroraWaltz = new Movie();
                 auroraWaltz.setTitle("オーロラ・ワルツ");
+                auroraWaltz.setImageUrl("/images/aurora.png");
                 auroraWaltz.setDescription("北欧の街を舞台にしたヒューマンドラマ。");
                 auroraWaltz.setDurationMinutes(118);
                 auroraWaltz.setRating("PG12");
@@ -79,6 +83,7 @@ public class DataInitializer {
 
                 Movie stardustKids = new Movie();
                 stardustKids.setTitle("スターダスト・キッズ");
+                stardustKids.setImageUrl("/images/stardust.png");
                 stardustKids.setDescription("宇宙を夢見る兄妹の冒険ファンタジー。");
                 stardustKids.setDurationMinutes(95);
                 stardustKids.setRating("G");
@@ -89,6 +94,7 @@ public class DataInitializer {
 
                 Movie cyberGarden = new Movie();
                 cyberGarden.setTitle("サイバー・ガーデン");
+                cyberGarden.setImageUrl("/images/cybergarden.png");
                 cyberGarden.setDescription("仮想庭園で起きるA I と人間の攻防。");
                 cyberGarden.setDurationMinutes(105);
                 cyberGarden.setRating("PG12");
@@ -99,6 +105,7 @@ public class DataInitializer {
 
                 Movie crimsonLagoon = new Movie();
                 crimsonLagoon.setTitle("クリムゾン・ラグーン");
+                crimsonLagoon.setImageUrl("/images/crimson.png");
                 crimsonLagoon.setDescription("孤島の研究施設で起こるミステリー。");
                 crimsonLagoon.setDurationMinutes(115);
                 crimsonLagoon.setRating("R15");
@@ -109,6 +116,7 @@ public class DataInitializer {
 
                 Movie silverStrings = new Movie();
                 silverStrings.setTitle("シルバー・ストリングス");
+                silverStrings.setImageUrl("/images/silver.png");
                 silverStrings.setDescription("老舗楽器店を舞台にした音楽ヒューマン。");
                 silverStrings.setDurationMinutes(122);
                 silverStrings.setRating("G");
@@ -119,6 +127,7 @@ public class DataInitializer {
 
                 Movie desertBloom = new Movie();
                 desertBloom.setTitle("デザート・ブルーム");
+                desertBloom.setImageUrl("/images/desert.png");
                 desertBloom.setDescription("砂漠の街で繰り広げられる家族の再生物語。");
                 desertBloom.setDurationMinutes(108);
                 desertBloom.setRating("PG12");
@@ -129,6 +138,7 @@ public class DataInitializer {
 
                 Movie polarLight = new Movie();
                 polarLight.setTitle("ポーラー・ライト");
+                polarLight.setImageUrl("/images/polar.png");
                 polarLight.setDescription("極地探検隊のドキュメンタリー風ドラマ。");
                 polarLight.setDurationMinutes(99);
                 polarLight.setRating("G");
@@ -139,6 +149,7 @@ public class DataInitializer {
 
                 Movie moonlitCafe = new Movie();
                 moonlitCafe.setTitle("ムーンリット・カフェ");
+                moonlitCafe.setImageUrl("/images/moonlit.png");
                 moonlitCafe.setDescription("深夜カフェに集う人々の群像劇。");
                 moonlitCafe.setDurationMinutes(112);
                 moonlitCafe.setRating("PG12");
@@ -149,6 +160,7 @@ public class DataInitializer {
 
                 Movie skyRunners = new Movie();
                 skyRunners.setTitle("スカイ・ランナーズ");
+                skyRunners.setImageUrl("/images/skyrunners.png");
                 skyRunners.setDescription("若きパイロット達の競技飛行を描くスポーツドラマ。");
                 skyRunners.setDurationMinutes(118);
                 skyRunners.setRating("PG12");
@@ -159,6 +171,7 @@ public class DataInitializer {
 
                 Movie pixelHeist = new Movie();
                 pixelHeist.setTitle("ピクセル・ハイスト");
+                pixelHeist.setImageUrl("/images/pixel.png");
                 pixelHeist.setDescription("レトロゲームの世界にダイブする盗賊団の冒険。");
                 pixelHeist.setDurationMinutes(104);
                 pixelHeist.setRating("PG12");
@@ -169,6 +182,7 @@ public class DataInitializer {
 
                 Movie azurePromise = new Movie();
                 azurePromise.setTitle("アジュール・プロミス");
+                azurePromise.setImageUrl("/images/azure.png");
                 azurePromise.setDescription("海辺の町で交わされた約束を巡るラブストーリー。");
                 azurePromise.setDurationMinutes(101);
                 azurePromise.setRating("G");
@@ -179,6 +193,7 @@ public class DataInitializer {
 
                 Movie ironLegacy = new Movie();
                 ironLegacy.setTitle("アイアン・レガシー");
+                ironLegacy.setImageUrl("/images/iron.png");
                 ironLegacy.setDescription("鉄工所を継ぐ若者の挑戦を描くヒューマン。");
                 ironLegacy.setDurationMinutes(119);
                 ironLegacy.setRating("PG12");

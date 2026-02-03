@@ -42,7 +42,7 @@ dependencies {
     implementation("io.opentelemetry:opentelemetry-exporter-otlp")
 
     // Spring AI (OpenAI provider by default, pluggable to others via config)
-    implementation("org.springframework.ai:spring-ai-openai-spring-boot-starter:1.0.0-M4")
+    // implementation("org.springframework.ai:spring-ai-openai-spring-boot-starter:1.0.0-M4")
 
     // QRコード生成
     implementation("com.google.zxing:core:3.5.3")

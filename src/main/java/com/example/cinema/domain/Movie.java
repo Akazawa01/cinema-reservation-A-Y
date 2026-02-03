@@ -28,6 +28,9 @@ public class Movie {
     private String rating;
     private String trailerUrl;
 
+    @Column(length = 500)
+    private String imageUrl;
+
     @ElementCollection
     @CollectionTable(name = "movie_tag", joinColumns = @JoinColumn(name = "movie_id"))
     @Column(name = "tag")
